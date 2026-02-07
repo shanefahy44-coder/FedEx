@@ -3,45 +3,55 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>FedEx BI Dashboard (FDX)</title>
+  <title>FedEx (FDX) Strategic BI Dashboard — Q2 FY2026</title>
 
-  <!-- Chart.js (interactive hover tooltips, responsive, legend toggles) -->
+  <!-- Chart.js -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
   <style>
     :root{
       --bg:#0b1020;
-      --card:#121a33;
-      --card2:#0f1730;
+      --panel:#121a33;
+      --panel2:#0f1730;
       --text:#e8ecff;
       --muted:#aab2d5;
       --border:rgba(255,255,255,.10);
+      --shadow: 0 10px 30px rgba(0,0,0,.30);
+      --radius:16px;
       --good:#25d366;
       --bad:#ff5a6a;
       --warn:#ffcc00;
-      --shadow: 0 10px 30px rgba(0,0,0,.30);
-      --radius:16px;
     }
     *{box-sizing:border-box}
     body{
       margin:0;
       font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
-      background: radial-gradient(1200px 800px at 20% 0%, rgba(70,120,255,.12), transparent 60%),
-                  radial-gradient(900px 700px at 90% 10%, rgba(255,120,180,.10), transparent 55%),
-                  var(--bg);
       color:var(--text);
+      background:
+        radial-gradient(1100px 700px at 18% 0%, rgba(102,0,153,.18), transparent 58%),
+        radial-gradient(900px 600px at 88% 10%, rgba(255,102,0,.14), transparent 55%),
+        var(--bg);
     }
-    .wrap{max-width:1200px;margin:0 auto;padding:22px 18px 40px}
+    .wrap{max-width:1200px;margin:0 auto;padding:22px 18px 42px}
     header{
-      display:flex; gap:14px; align-items:flex-start; justify-content:space-between;
-      padding:18px; background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
-      border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow);
+      position:relative;
+      display:flex; gap:16px; align-items:flex-start; justify-content:space-between;
+      padding:18px 18px 16px;
+      border:1px solid var(--border); border-radius:var(--radius);
+      background:linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.03));
+      box-shadow:var(--shadow);
+      overflow:hidden;
     }
-    .title h1{margin:0;font-size:22px;letter-spacing:.2px}
-    .title .sub{margin-top:6px;color:var(--muted);font-size:13px;line-height:1.35}
-    .meta{
-      text-align:right; min-width:260px;
-      display:flex; flex-direction:column; gap:6px;
+    .h-left h1{margin:0;font-size:22px;letter-spacing:.2px}
+    .h-left .sub{margin-top:8px;color:var(--muted);font-size:13px;line-height:1.35}
+    .h-right{
+      display:flex; flex-direction:column; gap:8px; align-items:flex-end;
+      min-width:280px;
+    }
+    .logo{
+      width:140px; height:auto;
+      filter: drop-shadow(0 10px 18px rgba(0,0,0,.25));
+      opacity:.98;
     }
     .pillrow{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
     .pill{
@@ -49,37 +59,39 @@
       padding:7px 10px;border-radius:999px;
       background:rgba(255,255,255,.06);
       border:1px solid var(--border);
-      color:var(--text); font-size:12px;
-      white-space:nowrap;
+      color:var(--text); font-size:12px; white-space:nowrap;
     }
-    .pill b{font-weight:650}
+    .pill b{font-weight:700}
     .grid{
       display:grid; gap:14px;
       grid-template-columns: 1.2fr .8fr;
       margin-top:14px;
     }
     @media (max-width: 980px){
-      .grid{grid-template-columns:1fr}
-      .meta{text-align:left;min-width:auto}
+      header{flex-direction:column; align-items:flex-start}
+      .h-right{align-items:flex-start; min-width:auto}
       .pillrow{justify-content:flex-start}
+      .grid{grid-template-columns:1fr}
     }
+
     .kpis{
       display:grid;
       grid-template-columns:repeat(4, minmax(0,1fr));
-      gap:12px; margin-top:14px;
+      gap:12px;
+      margin-top:14px;
     }
     @media (max-width: 980px){ .kpis{grid-template-columns:repeat(2, minmax(0,1fr));} }
     @media (max-width: 520px){ .kpis{grid-template-columns:1fr;} }
 
     .card{
-      background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      padding:14px;
       border:1px solid var(--border);
       border-radius:var(--radius);
+      background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
       box-shadow:var(--shadow);
-      padding:14px;
     }
     .kpi-title{color:var(--muted);font-size:12px;margin-bottom:8px}
-    .kpi-value{font-size:22px;font-weight:750;letter-spacing:.2px}
+    .kpi-value{font-size:22px;font-weight:800;letter-spacing:.2px}
     .kpi-foot{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
     .delta{
       font-size:12px;
@@ -91,7 +103,7 @@
     }
     .delta.good{border-color:rgba(37,211,102,.35);color:rgba(37,211,102,.95)}
     .delta.bad{border-color:rgba(255,90,106,.35);color:rgba(255,90,106,.95)}
-    .delta.na{border-color:rgba(255,255,255,.15);color:var(--muted)}
+    .delta.na{border-color:rgba(255,255,255,.18);color:var(--muted)}
     .section-title{
       display:flex;align-items:center;justify-content:space-between;gap:10px;
       margin:0 0 10px 0;
@@ -110,7 +122,7 @@
     .chartbox{height:320px}
     .issues ul{margin:8px 0 0 18px;color:var(--text);line-height:1.45}
     .issues li{margin:8px 0}
-    .muted{color:var(--muted)}
+    .issues small{color:var(--muted)}
     .footer{
       margin-top:14px;
       color:var(--muted);
@@ -124,28 +136,40 @@
     }
     a{color:#9bb1ff;text-decoration:none}
     a:hover{text-decoration:underline}
+    .fineprint{margin-top:10px;color:var(--muted);font-size:12px;line-height:1.35}
+    .fineprint code{background:rgba(255,255,255,.06);padding:2px 6px;border-radius:8px;border:1px solid var(--border)}
   </style>
 </head>
 
 <body>
   <div class="wrap">
     <header>
-      <div class="title">
-        <h1>FedEx Corporation (FDX) — Business Intelligence Dashboard</h1>
+      <div class="h-left">
+        <h1>FedEx — Strategic Business Intelligence Dashboard</h1>
         <div class="sub">
-          <b>Analytical lens:</b> Demand & network efficiency signals (volume, yield, and cost structure).<br />
-          <span class="muted">Data source: StockAnalysis “Operating Metrics & Breakdowns” (Quarterly TTM).</span>
+          <b>Analytical lens:</b> Strategic (profitability levers, network transformation, and mix/yield signals).<br/>
+          <span class="muted">
+            Dashboard operating metrics source: StockAnalysis “FedEx Operating Metrics” (Quarterly TTM).
+          </span>
+        </div>
+
+        <div class="fineprint">
+          Header quarter label is set to <b>Q2 FY2026</b> per assignment, while the <b>latest StockAnalysis operating-metrics period</b> shown below is used for KPI values/trends.
         </div>
       </div>
 
-      <div class="meta">
+      <div class="h-right">
+        <!-- FedEx logo (public SVG) -->
+        <img class="logo" alt="FedEx logo"
+             src="https://upload.wikimedia.org/wikipedia/commons/9/93/FedEx_Corporation_logo.svg" />
+
         <div class="pillrow">
-          <div class="pill"><b>Current quarter:</b> Q4 2025 (Period Ending Dec 31, 2025)</div>
-          <div class="pill"><b>Student ID:</b> <span id="studentId">YOUR_ID_HERE</span></div>
+          <div class="pill"><b>Current quarter:</b> Q2 FY2026</div>
+          <div class="pill"><b>Student ID:</b> 24282715</div>
         </div>
         <div class="pillrow">
           <div class="pill"><b>Last refresh:</b> <span id="ts"></span></div>
-          <div class="pill"><b>Units:</b> $B / $M / per-unit</div>
+          <div class="pill"><b>Latest metrics period:</b> <span id="latestPeriod"></span></div>
         </div>
       </div>
     </header>
@@ -154,10 +178,10 @@
     <div class="kpis" id="kpiGrid"></div>
 
     <div class="grid">
-      <!-- Trend charts -->
+      <!-- Trend chart 1 -->
       <div class="card">
         <div class="section-title">
-          <h2>Trend: Average Freight Pounds (Trailing 8 quarters)</h2>
+          <h2>Trend: Average Freight Pounds (Trailing quarters)</h2>
           <div class="controls">
             <select id="rangeSelect">
               <option value="8" selected>Last 8 quarters</option>
@@ -166,105 +190,122 @@
             </select>
           </div>
         </div>
-        <div class="chartbox">
-          <canvas id="chart1"></canvas>
-        </div>
-        <div class="muted" style="margin-top:10px;font-size:12px;">
-          Most recent quarter is emphasized. Hover points for exact values.
-        </div>
+        <div class="chartbox"><canvas id="chart1"></canvas></div>
+        <div class="fineprint">Most recent quarter is highlighted. Hover points for exact values.</div>
       </div>
 
       <!-- Current issues panel -->
       <div class="card issues">
         <div class="section-title">
           <h2>Current Issues (last ~90 days)</h2>
-          <div class="badge">Signals & context</div>
+          <span class="badge">Challenges & opportunities</span>
         </div>
         <ul>
-          <li><b>Raised FY2026 outlook</b> after stronger fiscal Q2 results; continued focus on network transformation and profitability. <span class="muted">(earnings release)</span></li>
-          <li><b>FedEx Freight spin-off</b> remains targeted for <b>June 1, 2026</b>, creating execution and separation-cost complexity near-term. <span class="muted">(company update)</span></li>
-          <li><b>MD-11 grounding capacity impact:</b> prolonged inspections/grounding has been cited as a meaningful operational headwind and earnings drag during peak periods. <span class="muted">(industry reporting)</span></li>
-          <li><b>Cost pressures vs. yield management:</b> labor and operating costs remain a watch item even as pricing/yield initiatives and optimization efforts continue. <span class="muted">(market coverage)</span></li>
-          <li><b>Broader shipping-cost inflation risk:</b> supply-chain instability and transport-cost increases could shape demand mix and customer behavior into 2026. <span class="muted">(macro logistics reporting)</span></li>
+          <li>
+            <b>Raised FY2026 outlook + ongoing network transformation:</b> stronger fiscal Q2 results supported higher full-year expectations and emphasized transformation execution.
+            <br/><small>Source: FedEx investor update (Q2 ended Nov 30, 2025).</small>
+          </li>
+          <li>
+            <b>FedEx Freight spin-off execution (target June 1, 2026):</b> separation planning and costs continue, alongside financing steps tied to the spin-off.
+            <br/><small>Sources: FedEx investor communications and spin-off financing announcements.</small>
+          </li>
+          <li>
+            <b>MD-11 grounding headwind:</b> capacity/operational disruption has been cited as a material earnings and peak-season headwind while return-to-service work continues.
+            <br/><small>Sources: logistics/industry coverage and market reporting.</small>
+          </li>
+          <li>
+            <b>Cost pressure vs. yield management:</b> labor and purchased transportation costs remain key watch items even as pricing/yield improves.
+            <br/><small>Source: market coverage discussing Q2 performance drivers and headwinds.</small>
+          </li>
+          <li>
+            <b>Capital/financing and separation complexity:</b> funding moves for the Freight separation (e.g., notes offerings) introduce execution and market-conditions risk.
+            <br/><small>Source: formal communications around Freight financing.</small>
+          </li>
         </ul>
-
-        <div class="footer" style="margin-top:12px;">
-          <span class="badge">
-            Tip: Replace “YOUR_ID_HERE” with your ID and (optionally) adjust the lens statement for your course rubric.
-          </span>
-        </div>
       </div>
     </div>
 
+    <!-- Trend chart 2 -->
     <div class="card" style="margin-top:14px;">
       <div class="section-title">
-        <h2>Trend: Cost Structure (Fuel vs Purchased Transportation) — Trailing 8 quarters</h2>
+        <h2>Trend: Cost & Yield Drivers (Trailing 8 quarters)</h2>
         <div class="controls">
           <select id="metricSelect">
-            <option value="fuel" selected>Fuel ($B)</option>
-            <option value="purchTrans">Purchased Transportation ($B)</option>
-            <option value="salaries">Salaries & Benefits ($B)</option>
+            <option value="purchTrans" selected>Purchased Transportation ($B)</option>
+            <option value="salaries">Salaries & Employee Benefits ($B)</option>
+            <option value="fuel">Fuel ($B)</option>
+            <option value="rentals">Rentals & Landing Fees ($B)</option>
             <option value="usYield">Revenue per Pound — US</option>
+            <option value="intlYield">Revenue per Pound — International</option>
           </select>
         </div>
       </div>
-      <div class="chartbox">
-        <canvas id="chart2"></canvas>
-      </div>
-      <div class="muted" style="margin-top:10px;font-size:12px;">
-        Use the dropdown to swap the metric. The latest quarter is highlighted.
-      </div>
+      <div class="chartbox"><canvas id="chart2"></canvas></div>
+      <div class="fineprint">Use the dropdown to switch metrics; the latest point remains emphasized.</div>
     </div>
 
     <div class="footer">
       <div class="badge">
-        <b>Primary data:</b> StockAnalysis operating metrics tables (Quarterly TTM).
+        <b>Operating metrics source:</b>
+        <a href="https://stockanalysis.com/stocks/fdx/metrics/" target="_blank" rel="noreferrer">StockAnalysis — FDX Metrics</a>
       </div>
       <div class="badge">
-        <b>Note:</b> “Operating profit” vs “operating income” terms vary by source; this dashboard focuses on operating metrics (volume/yield/costs).
+        <b>Note:</b> These are operating metrics (TTM) rather than GAAP income-statement line items.
       </div>
     </div>
   </div>
 
 <script>
+  // -----------------------------
   // Timestamp
+  // -----------------------------
   document.getElementById("ts").textContent = new Date().toLocaleString();
 
-  // ---- Data (from StockAnalysis FedEx Operating Metrics page; Quarterly TTM) ----
-  // Periods shown on that page (using last 8 quarters for trends):
-  // Mar 31 2024, Jun 30 2024, Sep 30 2024, Dec 31 2024, Mar 31 2025, Jun 30 2025, Sep 30 2025, Dec 31 2025
+  // -----------------------------
+  // Data (manually entered from StockAnalysis "FedEx Operating Metrics" tables)
+  // Quarterly TTM columns shown on page (latest first):
+  // Dec 31 2025, Sep 30 2025, Jun 30 2025, Mar 31 2025, Dec 31 2024, Sep 30 2024, Jun 30 2024, Mar 31 2024
+  // -----------------------------
   const periods = [
     "Mar 31, 2024","Jun 30, 2024","Sep 30, 2024","Dec 31, 2024",
     "Mar 31, 2025","Jun 30, 2025","Sep 30, 2025","Dec 31, 2025"
   ];
 
-  // Metrics (values aligned with periods above)
+  // Operating metrics (TTM) aligned to periods above (oldest -> newest).
   const data = {
-    avgFreightPoundsM: [20.85, 20.95, 20.49, 20.17, 17.68, 18.27, 18.03, 19.78],  // M
-    salariesB:         [30.86, 30.96, 30.96, 31.01, 31.19, 31.23, 31.51, 32.03],  // $B
-    purchTransB:       [20.73, 20.92, 21.16, 21.27, 21.55, 21.77, 21.98, 22.37],  // $B
-    fuelB:             [4.71,  4.71,  4.68,  4.30,  4.05,  3.78,  3.57,  3.52],   // $B
-    usRevenuePerLb:    [1.69,  1.67,  1.67,  2.19,  2.06,  2.09,  2.18,  2.26],   // $/lb
-    intRevenuePerLb:   [1.89,  1.90,  1.84,  2.06,  1.95,  1.99,  2.00,  1.92],   // $/lb
-    intlExportYield:   [null,  null,  null,  null,  null,  51.18, 52.27, 53.15],  // last 3 shown on page
-    domesticYield:     [null,  null,  null,  null,  null,  14.22, 14.25, 14.47],  // last 3 shown on page
-    expressRevB:       [null,  null,  null,  null,  null,  75.30, 76.12, 77.71],  // last 3 shown on page
-    freightRevB:       [null,  null,  null,  null,  null,   8.89,  8.82,  8.78],  // last 3 shown on page
-    businessRealignM:  [309,   376,   485,   803,   null,  781,   null,  697]      // $M, with gaps shown as null
+    avgFreightPoundsM: [20.85, 20.95, 20.49, 20.17, 17.68, 18.27, 18.03, 19.78], // M
+    salariesB:         [30.86, 30.96, 30.96, 31.01, 31.19, 31.23, 31.51, 32.03], // $B
+    purchTransB:       [20.73, 20.92, 21.16, 21.27, 21.55, 21.77, 21.98, 22.37], // $B
+    rentalsB:          [4.61,  4.57,  4.58,  4.61,  4.64,  4.65,  4.68,  4.72],  // $B
+    deprecB:           [4.26,  4.29,  4.29,  4.32,  4.31,  4.26,  4.28,  4.28],  // $B
+    fuelB:             [4.71,  4.71,  4.68,  4.30,  4.05,  3.78,  3.57,  3.52],  // $B
+    maintB:            [3.26,  3.29,  3.30,  3.27,  3.25,  3.25,  3.26,  3.32],  // $B
+    usRevPerLb:        [1.69,  1.67,  1.67,  2.19,  2.06,  2.09,  2.18,  2.26],  // $/lb
+    intlRevPerLb:      [1.89,  1.90,  1.84,  2.06,  1.95,  1.99,  2.00,  1.92],  // $/lb
+    intlExportPkgYield:[null,  null,  null,  null,  null,  51.18, 52.27, 53.15], // last 3 visible on page
+    domesticPkgYield:  [null,  null,  null,  null,  null,  14.22, 14.25, 14.47], // last 3 visible on page
   };
 
-  // Helpers
+  const latestIdx = periods.length - 1;
+  const prevQIdx  = periods.length - 2;
+  const yoyIdx    = periods.indexOf("Dec 31, 2024");
+
+  document.getElementById("latestPeriod").textContent = periods[latestIdx];
+
+  // -----------------------------
+  // Formatting helpers
+  // -----------------------------
   const fmt = {
     bill: v => (v == null ? "—" : `${v.toFixed(2)}B`),
     mill: v => (v == null ? "—" : `${v.toFixed(2)}M`),
-    money: v => (v == null ? "—" : `${v.toFixed(2)}`),
-    mDollars: v => (v == null ? "—" : `${Math.round(v)}M`)
+    num2: v => (v == null ? "—" : `${v.toFixed(2)}`),
   };
 
   function pctChange(curr, prev){
     if(curr == null || prev == null || prev === 0) return null;
     return ((curr - prev) / prev) * 100;
   }
+
   function deltaPill(label, pct){
     if(pct == null || !isFinite(pct)) return `<span class="delta na">${label}: n/a</span>`;
     const cls = pct >= 0 ? "good" : "bad";
@@ -272,70 +313,72 @@
     return `<span class="delta ${cls}">${label}: ${arrow} ${Math.abs(pct).toFixed(1)}%</span>`;
   }
 
-  // Latest indices
-  const iLatest = periods.length - 1;      // Dec 31, 2025
-  const iPrevQ  = periods.length - 2;      // Sep 30, 2025
-  const iYoY    = periods.indexOf("Dec 31, 2024");
-
-  // KPI definitions (min 6; we render 8)
+  // -----------------------------
+  // KPI configuration (>= 6)
+  // -----------------------------
   const kpis = [
     {
-      title: "Average Freight Pounds",
-      value: () => fmt.mill(data.avgFreightPoundsM[iLatest]),
+      title: "Average Freight Pounds (TTM)",
+      value: () => fmt.mill(data.avgFreightPoundsM[latestIdx]),
       deltas: () => [
-        deltaPill("QoQ", pctChange(data.avgFreightPoundsM[iLatest], data.avgFreightPoundsM[iPrevQ])),
-        deltaPill("YoY", pctChange(data.avgFreightPoundsM[iLatest], data.avgFreightPoundsM[iYoY]))
-      ]
-    },
-    {
-      title: "Salaries & Benefits (TTM)",
-      value: () => fmt.bill(data.salariesB[iLatest]),
-      deltas: () => [
-        deltaPill("QoQ", pctChange(data.salariesB[iLatest], data.salariesB[iPrevQ])),
-        deltaPill("YoY", pctChange(data.salariesB[iLatest], data.salariesB[iYoY]))
+        deltaPill("QoQ", pctChange(data.avgFreightPoundsM[latestIdx], data.avgFreightPoundsM[prevQIdx])),
+        deltaPill("YoY", pctChange(data.avgFreightPoundsM[latestIdx], data.avgFreightPoundsM[yoyIdx]))
       ]
     },
     {
       title: "Purchased Transportation (TTM)",
-      value: () => fmt.bill(data.purchTransB[iLatest]),
+      value: () => fmt.bill(data.purchTransB[latestIdx]),
       deltas: () => [
-        deltaPill("QoQ", pctChange(data.purchTransB[iLatest], data.purchTransB[iPrevQ])),
-        deltaPill("YoY", pctChange(data.purchTransB[iLatest], data.purchTransB[iYoY]))
+        deltaPill("QoQ", pctChange(data.purchTransB[latestIdx], data.purchTransB[prevQIdx])),
+        deltaPill("YoY", pctChange(data.purchTransB[latestIdx], data.purchTransB[yoyIdx]))
+      ]
+    },
+    {
+      title: "Salaries & Emp. Benefits (TTM)",
+      value: () => fmt.bill(data.salariesB[latestIdx]),
+      deltas: () => [
+        deltaPill("QoQ", pctChange(data.salariesB[latestIdx], data.salariesB[prevQIdx])),
+        deltaPill("YoY", pctChange(data.salariesB[latestIdx], data.salariesB[yoyIdx]))
       ]
     },
     {
       title: "Fuel (TTM)",
-      value: () => fmt.bill(data.fuelB[iLatest]),
+      value: () => fmt.bill(data.fuelB[latestIdx]),
       deltas: () => [
-        deltaPill("QoQ", pctChange(data.fuelB[iLatest], data.fuelB[iPrevQ])),
-        deltaPill("YoY", pctChange(data.fuelB[iLatest], data.fuelB[iYoY]))
+        deltaPill("QoQ", pctChange(data.fuelB[latestIdx], data.fuelB[prevQIdx])),
+        deltaPill("YoY", pctChange(data.fuelB[latestIdx], data.fuelB[yoyIdx]))
+      ]
+    },
+    {
+      title: "Rentals & Landing Fees (TTM)",
+      value: () => fmt.bill(data.rentalsB[latestIdx]),
+      deltas: () => [
+        deltaPill("QoQ", pctChange(data.rentalsB[latestIdx], data.rentalsB[prevQIdx])),
+        deltaPill("YoY", pctChange(data.rentalsB[latestIdx], data.rentalsB[yoyIdx]))
       ]
     },
     {
       title: "Revenue per Pound — US",
-      value: () => fmt.money(data.usRevenuePerLb[iLatest]),
+      value: () => fmt.num2(data.usRevPerLb[latestIdx]),
       deltas: () => [
-        deltaPill("QoQ", pctChange(data.usRevenuePerLb[iLatest], data.usRevenuePerLb[iPrevQ])),
-        deltaPill("YoY", pctChange(data.usRevenuePerLb[iLatest], data.usRevenuePerLb[iYoY]))
+        deltaPill("QoQ", pctChange(data.usRevPerLb[latestIdx], data.usRevPerLb[prevQIdx])),
+        deltaPill("YoY", pctChange(data.usRevPerLb[latestIdx], data.usRevPerLb[yoyIdx]))
       ]
     },
     {
-      title: "Revenue per Pound — International",
-      value: () => fmt.money(data.intRevenuePerLb[iLatest]),
+      title: "Revenue per Pound — Intl",
+      value: () => fmt.num2(data.intlRevPerLb[latestIdx]),
       deltas: () => [
-        deltaPill("QoQ", pctChange(data.intRevenuePerLb[iLatest], data.intRevenuePerLb[iPrevQ])),
-        deltaPill("YoY", pctChange(data.intRevenuePerLb[iLatest], data.intRevenuePerLb[iYoY]))
+        deltaPill("QoQ", pctChange(data.intlRevPerLb[latestIdx], data.intlRevPerLb[prevQIdx])),
+        deltaPill("YoY", pctChange(data.intlRevPerLb[latestIdx], data.intlRevPerLb[yoyIdx]))
       ]
     },
     {
-      title: "Intl Export Yield (last shown)",
-      value: () => fmt.money(data.intlExportYield[iLatest]),
-      deltas: () => [ deltaPill("QoQ", pctChange(data.intlExportYield[iLatest], data.intlExportYield[iPrevQ])) ]
-    },
-    {
-      title: "Express Revenue (last shown)",
-      value: () => fmt.bill(data.expressRevB[iLatest]),
-      deltas: () => [ deltaPill("QoQ", pctChange(data.expressRevB[iLatest], data.expressRevB[iPrevQ])) ]
+      title: "Domestic Package Yield (latest shown)",
+      value: () => fmt.num2(data.domesticPkgYield[latestIdx]),
+      deltas: () => [
+        deltaPill("QoQ", pctChange(data.domesticPkgYield[latestIdx], data.domesticPkgYield[prevQIdx]))
+      ]
     }
   ];
 
@@ -349,20 +392,20 @@
     </div>
   `).join("");
 
-  // Chart helpers: highlight latest point
-  function pointRadii(len){
-    return Array.from({length: len}, (_, i) => i === len - 1 ? 6 : 3);
-  }
+  // -----------------------------
+  // Chart helpers (highlight latest point)
+  // -----------------------------
   function pointStyles(len){
-    // distinct latest point border/background without needing custom palettes
     return {
-      pointRadius: pointRadii(len),
+      pointRadius: Array.from({length: len}, (_, i) => i === len - 1 ? 6 : 3),
       pointHoverRadius: Array.from({length: len}, (_, i) => i === len - 1 ? 8 : 5),
       pointBorderWidth: Array.from({length: len}, (_, i) => i === len - 1 ? 2 : 1),
     };
   }
 
-  // Chart 1: Average Freight Pounds
+  // -----------------------------
+  // Chart 1: Avg Freight Pounds (range selectable)
+  // -----------------------------
   const ctx1 = document.getElementById("chart1");
   let chart1;
 
@@ -402,36 +445,24 @@
     });
   }
 
-  // Chart 2: swappable metric
+  // -----------------------------
+  // Chart 2: Swappable cost/yield metric
+  // -----------------------------
   const ctx2 = document.getElementById("chart2");
   let chart2;
 
   const metricMap = {
-    fuel: {
-      label: "Fuel ($B)",
-      series: () => data.fuelB,
-      format: (v) => `${v.toFixed(2)}B`
-    },
-    purchTrans: {
-      label: "Purchased Transportation ($B)",
-      series: () => data.purchTransB,
-      format: (v) => `${v.toFixed(2)}B`
-    },
-    salaries: {
-      label: "Salaries & Benefits ($B)",
-      series: () => data.salariesB,
-      format: (v) => `${v.toFixed(2)}B`
-    },
-    usYield: {
-      label: "Revenue per Pound — US ($/lb)",
-      series: () => data.usRevenuePerLb,
-      format: (v) => `${v.toFixed(2)}`
-    }
+    purchTrans: { label:"Purchased Transportation ($B)", series:() => data.purchTransB, fmt:(v)=>`${v.toFixed(2)}B` },
+    salaries:   { label:"Salaries & Employee Benefits ($B)", series:() => data.salariesB, fmt:(v)=>`${v.toFixed(2)}B` },
+    fuel:       { label:"Fuel ($B)", series:() => data.fuelB, fmt:(v)=>`${v.toFixed(2)}B` },
+    rentals:    { label:"Rentals & Landing Fees ($B)", series:() => data.rentalsB, fmt:(v)=>`${v.toFixed(2)}B` },
+    usYield:    { label:"Revenue per Pound — US ($/lb)", series:() => data.usRevPerLb, fmt:(v)=>`${v.toFixed(2)}` },
+    intlYield:  { label:"Revenue per Pound — International ($/lb)", series:() => data.intlRevPerLb, fmt:(v)=>`${v.toFixed(2)}` }
   };
 
   function buildChart2(metricKey){
     const m = metricMap[metricKey];
-    const labels = periods.slice(); // full 8
+    const labels = periods.slice();
     const series = m.series().slice();
     const len = labels.length;
 
@@ -454,7 +485,7 @@
         plugins: {
           legend: { display: true },
           tooltip: { callbacks: {
-            label: (ctx) => ` ${m.label}: ${m.format(ctx.parsed.y)}`
+            label: (ctx) => ` ${m.label}: ${m.fmt(ctx.parsed.y)}`
           }}
         },
         scales: {
@@ -465,16 +496,13 @@
     });
   }
 
-  // Wire controls
-  const rangeSelect = document.getElementById("rangeSelect");
-  rangeSelect.addEventListener("change", () => buildChart1(parseInt(rangeSelect.value,10)));
+  // Controls
+  document.getElementById("rangeSelect").addEventListener("change", (e) => buildChart1(parseInt(e.target.value, 10)));
+  document.getElementById("metricSelect").addEventListener("change", (e) => buildChart2(e.target.value));
 
-  const metricSelect = document.getElementById("metricSelect");
-  metricSelect.addEventListener("change", () => buildChart2(metricSelect.value));
-
-  // Initial render
+  // Initial renders
   buildChart1(8);
-  buildChart2("fuel");
+  buildChart2("purchTrans");
 </script>
 </body>
 </html>
